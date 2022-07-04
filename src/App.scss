@@ -1,0 +1,70 @@
+.App {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  background: rgb(255, 255, 255);
+  text-align: center;
+  padding-top: 5rem;
+}
+
+.module_section {
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  padding-top: 4rem;
+}
+
+.cmp_module,
+.cbc_module {
+  cursor: pointer;
+}
+
+.basic_design {
+  width: 22rem;
+  height: 12rem;
+  padding: 1rem;
+  background-color: #fffaf3 !important;
+  cursor: pointer;
+  cursor: pointer;
+  font-weight: bold;
+  color: rgba(0, 0, 0, 0.87);
+  transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  border-radius: 4px;
+  box-shadow: rgb(0 0 0 / 20%) 0px 2px 1px -1px, rgb(0 0 0 / 14%) 0px 1px 1px 0px, rgb(0 0 0 / 12%) 0px 1px 3px 0px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: 1.2rem;
+}
+
+.basic_information {
+  font-size: 1.5rem;
+}
+
+.module_styling {
+  margin-top: 3rem;
+}
+
+.module_error_message {
+  padding: 2rem;
+  background: #FBEDED;
+}
+
+.options_selection {
+  display: flex;
+  flex-direction: row;
+  gap: 3rem;
+}
+
+.modal_close_btn {
+  float: right;
+  cursor: pointer;
+  color: #fff !important;
+  background: #000 !important;
+  right: -1rem;
+  top: -1.5rem;
+}

@@ -1,0 +1,30 @@
+header {
+    background-color: #0D0D0D !important;
+    position: static !important;
+}
+
+.mr {
+    margin-right: 2;
+}
+
+.typography {
+    flex-grow: 1;
+}
+
+
+ .MuiFormControl-root.drop-down {
+
+.MuiSelect-icon {
+        color: #d6f0f9;
+    }
+.css-1ff9wh2-MuiInputBase-root-MuiInput-root-MuiSelect-root:hover:not(.Mui-disabled):before {
+        border-bottom:0 !important;
+    }
+.css-1ff9wh2-MuiInputBase-root-MuiInput-root-MuiSelect-root:before {
+        border-bottom: 0 !important;
+    }
+}
+
+.drop-down {
+ min-width: 180px;
+}
