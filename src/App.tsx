@@ -5,6 +5,7 @@ import Loader from "./components/loader/Loader";
 
 window.addEventListener("reLoadDashboard", (event) => {
   window.location.reload();
+  window.location.href = window.location.origin;
 });
 
 function loadComponent(scope?: any, module?: any) {
@@ -35,8 +36,6 @@ const useDynamicScript = (url: any) => {
   const [ready, setReady] = React.useState(false);
   const [errorLoading, setErrorLoading] = React.useState(false);
   const [showModuleLoader, setModuleLoader] = React.useState(false);
-
-  
 
   React.useEffect(() => {
 
