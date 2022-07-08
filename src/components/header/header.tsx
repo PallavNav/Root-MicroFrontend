@@ -52,9 +52,9 @@ export default function Header() {
     <AppBar>
       <Toolbar>
         <Typography variant="h6" component="div" className="typography">
-          CIS2 - (CMP & CBC) - Micro Frontend Way
+          CIS2 - (CMP & CBC) - Micro Frontend Approach
         </Typography>
-        <FormControl variant="standard" className="drop-down">
+        {/* <FormControl variant="standard" className="drop-down">
           <Select
             value="en"
             displayEmpty
@@ -64,7 +64,7 @@ export default function Header() {
             <MenuItem value="en">English</MenuItem>
             <MenuItem value="de">Deutsch</MenuItem>
           </Select>
-        </FormControl>
+        </FormControl> */}
       </Toolbar>
     </AppBar>
   );

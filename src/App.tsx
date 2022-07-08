@@ -129,14 +129,6 @@ function App() {
     showModuleLoader
   } = useFederatedComponent(url, scope, module);
 
-  const loadContainerModule = () => {
-    setSystem({
-      url: "http://localhost:5000/remoteEntry.js",
-      scope: "",
-      module: ""
-    });
-  };
-
   const loadCMPModule = () => {
     setSystem({
       url: "http://localhost:5001/remoteEntry.js",
