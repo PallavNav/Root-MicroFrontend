@@ -1,14 +1,10 @@
-import React from "react";
+import React, { useState, useReducer } from 'react';
 import "./App.scss";
 import Header from "./components/header/header";
 import Loader from "./components/loader/Loader";
+import { hot } from 'react-hot-loader/root';
 
-window.addEventListener("reLoadDashboard", (event) => {
-  window.location.reload();
-  window.location.href = window.location.origin;
-});
-
-function loadComponent(scope?: any, module?: any) {
+ const loadComponent = (scope?: any, module?: any) => {
   if (scope && module) {
     sessionStorage.setItem("scope", scope);
     sessionStorage.setItem("module", module);
@@ -37,6 +33,14 @@ const useDynamicScript = (url: any) => {
   const [errorLoading, setErrorLoading] = React.useState(false);
   const [showModuleLoader, setModuleLoader] = React.useState(false);
 
+  console.log(errorLoading);
+  console.log(showModuleLoader);
+
+  if(errorLoading) {
+    // setErrorLoading(false);
+    // setModuleLoader(true);
+  //  url = undefined;
+  }
   React.useEffect(() => {
 
     if (!url && !sessionStorage.getItem("selectedModule")) {
@@ -101,6 +105,10 @@ export const useFederatedComponent = (
   let key = `${remoteUrl}-${scope}-${module}`;
   const [Component, setComponent] = React.useState<any>(null);
   const { ready, errorLoading, showModuleLoader } = useDynamicScript(remoteUrl);
+  
+
+  console.log(errorLoading);
+  console.log(showModuleLoader);
 
   React.useEffect(() => {
     if (Component) {
@@ -111,7 +119,7 @@ export const useFederatedComponent = (
 
   React.useEffect(() => {
     if (ready && !Component) {
-      const Comp = React.lazy(loadComponent(scope, module));
+      const Comp =  (() => loadComponent(scope, module));
       componentCache.set(key, Comp);
       setComponent(Comp);
     }
@@ -121,15 +129,45 @@ export const useFederatedComponent = (
   return { errorLoading, showModuleLoader, Component };
 };
 
+export const useForceRerendering = () => {
+	const [count, setCount] = useState(0)
+	
+	const increment = () => setCount(prevCount => prevCount + 1)
+	return [increment, count]
+}
+
 function App() {
+
   const [{ module, scope, url }, setSystem] = React.useState<any>({});
+  //@ts-ignore
+  const forceRerendering = useForceRerendering();
+  const [count, setCount] = useState(0)
   const {
     Component: FederatedComponent,
     errorLoading,
     showModuleLoader
   } = useFederatedComponent(url, scope, module);
 
+  const clearStorage = () => {
+    sessionStorage.removeItem("scope");
+    sessionStorage.removeItem("module");
+    sessionStorage.removeItem("selectedModule");
+    window.location.reload();
+    window.location.href = window.location.origin;
+  }
+
+  React.useEffect(() => {
+    window.addEventListener("reLoadDashboard", (event) => {
+      clearStorage();
+    });
+    return () => {
+      window.removeEventListener("reLoadDashboard", clearStorage);
+    }
+  }, []);
+
   const loadCMPModule = () => {
+    console.log(errorLoading);
+    console.log(showModuleLoader);
     setSystem({
       url: "http://localhost:5001/remoteEntry.js",
       scope: "CMP",
@@ -153,7 +191,7 @@ function App() {
         </div>
         <div className="App">
           <div className="basic_information">
-            <div>Welcome to CIS2.</div>
+            <div>Welcome to CIS2.{count}</div>
             <div>Please select your favorite module.</div>
           </div>
           <div className="module_section">
