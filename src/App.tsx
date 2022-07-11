@@ -85,7 +85,7 @@ function System(props: any) {
   if (!ready && !failed) {
     return (
       <div className="module_info_message">
-        Loading {props.system.scope}...    Please wait module 
+        Loading {props.system.scope}...    Please wait! 
       </div>
     );
   }
