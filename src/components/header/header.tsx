@@ -52,7 +52,7 @@ export default function Header() {
     <AppBar>
       <Toolbar>
         <Typography variant="h6" component="div" className="typography">
-          CIS2 - (CMP & CBC) - Micro Frontend Approach
+          CIS2 (CMP & CBC) - Micro Frontend Approach
         </Typography>
         {/* <FormControl variant="standard" className="drop-down">
           <Select
