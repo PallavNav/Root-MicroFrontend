@@ -1,10 +1,8 @@
 import React, { useState, Suspense } from "react";
-import "./App.scss";
 import Header from "./components/header/header";
-import Loader from "./components/loader/Loader";
-import { hot } from "react-hot-loader/root";
+import "./App.scss";
 
-const loadComponent = (scope?: any, module?: any) => {
+function loadComponent(scope: any, module: any) {
   if (scope && module) {
     sessionStorage.setItem("scope", scope);
     sessionStorage.setItem("module", module);
@@ -13,11 +11,11 @@ const loadComponent = (scope?: any, module?: any) => {
     scope = sessionStorage.getItem("scope");
     module = sessionStorage.getItem("module");
   }
-  return async (): Promise<any> => {
+  return async () => {
     // Initializes the share scope. This fills it with known provided modules from this build and all remotes
     // @ts-ignore
     await __webpack_init_sharing__("default");
-    const container = window[scope]; // or get the container somewhere else
+    const container = (window as any)[scope]; // or get the container somewhere else
     // Initialize the container, it may provide shared modules
     // @ts-ignore
     await container.init(__webpack_share_scopes__.default);
@@ -25,59 +23,38 @@ const loadComponent = (scope?: any, module?: any) => {
     const Module = factory();
     return Module;
   };
-};
+}
 
-const urlCache = new Set();
-const useDynamicScript = (url: any) => {
+const useDynamicScript = (args: any) => {
   const [ready, setReady] = React.useState(false);
-  const [errorLoading, setErrorLoading] = React.useState(false);
-  const [showModuleLoader, setModuleLoader] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
-  console.log(errorLoading);
-  console.log(showModuleLoader);
-
-  if (errorLoading) {
-    // setErrorLoading(false);
-    // setModuleLoader(true);
-    //  url = undefined;
-  }
   React.useEffect(() => {
-    if (!url && !sessionStorage.getItem("selectedModule")) {
+    if (!args.url && !sessionStorage.getItem("selectedModule")) {
       return;
-    } else if (url && !sessionStorage.getItem("selectedModule")) {
-      sessionStorage.setItem("selectedModule", url);
-    } else if (!url && sessionStorage.getItem("selectedModule")) {
-      url = sessionStorage.getItem("selectedModule");
+    } else if (args.url && !sessionStorage.getItem("selectedModule")) {
+      sessionStorage.setItem("selectedModule", args.url);
+    } else if (!args.url && sessionStorage.getItem("selectedModule")) {
+      args.url = sessionStorage.getItem("selectedModule");
     } else {
     }
 
-    if (urlCache.has(url)) {
-      setReady(true);
-      setErrorLoading(false);
-      setModuleLoader(false);
-      return;
-    }
-
-    setReady(false);
-    setErrorLoading(false);
-    setModuleLoader(true);
-
     const element = document.createElement("script");
 
-    element.src = url;
+    element.src = args.url;
     element.type = "text/javascript";
     element.async = true;
 
+    setReady(false);
+    setFailed(false);
+
     element.onload = () => {
-      urlCache.add(url);
       setReady(true);
-      setModuleLoader(true);
     };
 
     element.onerror = () => {
       setReady(false);
-      setErrorLoading(true);
-      setModuleLoader(false);
+      setFailed(true);
       sessionStorage.removeItem("scope");
       sessionStorage.removeItem("module");
       sessionStorage.removeItem("selectedModule");
@@ -86,61 +63,56 @@ const useDynamicScript = (url: any) => {
     document.head.appendChild(element);
 
     return () => {
-      urlCache.delete(url);
       document.head.removeChild(element);
     };
-  }, [url]);
+  }, [args.url]);
 
   return {
-    errorLoading,
     ready,
-    showModuleLoader
+    failed
   };
 };
 
-const componentCache = new Map();
-export const useFederatedComponent = (
-  remoteUrl: any,
-  scope: any,
-  module: any
-) => {
-  let key = `${remoteUrl}-${scope}-${module}`;
-  const [Component, setComponent] = React.useState<any>(null);
-  const { ready, errorLoading, showModuleLoader } = useDynamicScript(remoteUrl);
+function System(props: any) {
+  const { ready, failed } = useDynamicScript({
+    url: props.system && props.system.url
+  });
 
-  console.log(errorLoading);
-  console.log(showModuleLoader);
+  if (!props.system) {
+    return <h2>Not system specified</h2>;
+  }
 
-  React.useEffect(() => {
-    if (Component) {
-      setComponent(null);
-    }
-    // Only recalculate when key changes
-  }, [key]);
+  if (!ready && !failed) {
+    return (
+      <div className="module_info_message">
+        Loading {props.system.scope}...    Please wait module 
+      </div>
+    );
+  }
 
-  React.useEffect(() => {
-    if (ready && !Component) {
-      const Comp = () => loadComponent(scope, module);
-      componentCache.set(key, Comp);
-      setComponent(Comp);
-    }
-    // key includes all dependencies (scope/module)
-  }, [Component, ready, key]);
-
-  return { errorLoading, showModuleLoader, Component };
+  if (failed) {
+    return (
+      <div className="module_error_message">
+        {props.system.scope} module is currently not available. Please contact
+        the application administrator!
+      </div>
+    );
+  }
   
-  
-};
 
+  const Component = React.lazy(
+    loadComponent(props.system.scope, props.system.module)
+  );
 
-function App() {
-  const [{ module, scope, url }, setSystem] = React.useState<any>({});
-  const [count, setCount] = useState(0);
-  const {
-    Component: FederatedComponent,
-    errorLoading,
-    showModuleLoader
-  } = useFederatedComponent(url, scope, module);
+  return (
+    <React.Suspense fallback="Loading Module">
+      <Component />
+    </React.Suspense>
+  );
+}
+
+const App = () => {
+  const [system, setSystem] = React.useState<any>(undefined);
 
   const clearStorage = () => {
     sessionStorage.removeItem("scope");
@@ -150,13 +122,17 @@ function App() {
     window.location.href = window.location.origin;
   };
 
+  window.addEventListener("reLoadDashboard", (event) => {
+    clearStorage();
+  });
+
+  //@ts-ignore
   React.useEffect(() => {
-    window.addEventListener("reLoadDashboard", (event) => {
-      clearStorage();
-    });
-    return () => {
-      window.removeEventListener("reLoadDashboard", clearStorage);
-    };
+    console.log("I ma here");
+    
+
+    loadCMPModule();
+    // Only recalculate when key changes
   }, []);
 
   const loadCMPModule = () => {
@@ -174,6 +150,8 @@ function App() {
       module: "./CBCMicroFrontEndIndex"
     });
   };
+
+  const [count, setCount] = useState(0);
 
   return (
     <>
@@ -209,28 +187,23 @@ function App() {
                 <span>(Code Based Certification)</span>
               </div>
             </div>
+
             <div>
-              <React.Suspense fallback={<Loader />}>
-                {errorLoading && module ? (
-                  <div className="module_error_message">
-                    `"${module}" is currently not available. Please contact the
-                    application administrator!`
+              {count ? (
+                // @ts-ignore
+                <Suspense fallback={() => <></>}>
+                  <div>
+                    {" "}
+                    <System system={system} />
                   </div>
-                ) : (
-                  FederatedComponent && <FederatedComponent value={10}/>
-                )}
-              </React.Suspense>
+                </Suspense>
+              ) : null}
             </div>
           </div>
         </div>
       </div>
-      {showModuleLoader && (
-        <div className="loader">
-          <Loader />
-        </div>
-      )}
     </>
   );
-}
+};
 
 export default App;
