@@ -78,6 +78,9 @@ const useDynamicScript = (url: any) => {
       setReady(false);
       setErrorLoading(true);
       setModuleLoader(false);
+      sessionStorage.removeItem("scope");
+      sessionStorage.removeItem("module");
+      sessionStorage.removeItem("selectedModule");
     };
 
     document.head.appendChild(element);
@@ -214,7 +217,7 @@ function App() {
                     application administrator!`
                   </div>
                 ) : (
-                  FederatedComponent && <FederatedComponent />
+                  FederatedComponent && <FederatedComponent value={10}/>
                 )}
               </React.Suspense>
             </div>
