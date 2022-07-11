@@ -1,10 +1,10 @@
-import React, { useState, useReducer } from 'react';
+import React, { useState, Suspense } from "react";
 import "./App.scss";
 import Header from "./components/header/header";
 import Loader from "./components/loader/Loader";
-import { hot } from 'react-hot-loader/root';
+import { hot } from "react-hot-loader/root";
 
- const loadComponent = (scope?: any, module?: any) => {
+const loadComponent = (scope?: any, module?: any) => {
   if (scope && module) {
     sessionStorage.setItem("scope", scope);
     sessionStorage.setItem("module", module);
@@ -25,7 +25,7 @@ import { hot } from 'react-hot-loader/root';
     const Module = factory();
     return Module;
   };
-}
+};
 
 const urlCache = new Set();
 const useDynamicScript = (url: any) => {
@@ -36,13 +36,12 @@ const useDynamicScript = (url: any) => {
   console.log(errorLoading);
   console.log(showModuleLoader);
 
-  if(errorLoading) {
+  if (errorLoading) {
     // setErrorLoading(false);
     // setModuleLoader(true);
-  //  url = undefined;
+    //  url = undefined;
   }
   React.useEffect(() => {
-
     if (!url && !sessionStorage.getItem("selectedModule")) {
       return;
     } else if (url && !sessionStorage.getItem("selectedModule")) {
@@ -105,7 +104,6 @@ export const useFederatedComponent = (
   let key = `${remoteUrl}-${scope}-${module}`;
   const [Component, setComponent] = React.useState<any>(null);
   const { ready, errorLoading, showModuleLoader } = useDynamicScript(remoteUrl);
-  
 
   console.log(errorLoading);
   console.log(showModuleLoader);
@@ -119,7 +117,7 @@ export const useFederatedComponent = (
 
   React.useEffect(() => {
     if (ready && !Component) {
-      const Comp =  (() => loadComponent(scope, module));
+      const Comp = () => loadComponent(scope, module);
       componentCache.set(key, Comp);
       setComponent(Comp);
     }
@@ -127,21 +125,14 @@ export const useFederatedComponent = (
   }, [Component, ready, key]);
 
   return { errorLoading, showModuleLoader, Component };
+  
+  
 };
 
-export const useForceRerendering = () => {
-	const [count, setCount] = useState(0)
-	
-	const increment = () => setCount(prevCount => prevCount + 1)
-	return [increment, count]
-}
 
 function App() {
-
   const [{ module, scope, url }, setSystem] = React.useState<any>({});
-  //@ts-ignore
-  const forceRerendering = useForceRerendering();
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
   const {
     Component: FederatedComponent,
     errorLoading,
@@ -154,7 +145,7 @@ function App() {
     sessionStorage.removeItem("selectedModule");
     window.location.reload();
     window.location.href = window.location.origin;
-  }
+  };
 
   React.useEffect(() => {
     window.addEventListener("reLoadDashboard", (event) => {
@@ -162,12 +153,10 @@ function App() {
     });
     return () => {
       window.removeEventListener("reLoadDashboard", clearStorage);
-    }
+    };
   }, []);
 
   const loadCMPModule = () => {
-    console.log(errorLoading);
-    console.log(showModuleLoader);
     setSystem({
       url: "http://localhost:5001/remoteEntry.js",
       scope: "CMP",
@@ -191,16 +180,28 @@ function App() {
         </div>
         <div className="App">
           <div className="basic_information">
-            <div>Welcome to CIS2.{count}</div>
+            <div>Welcome to CIS2.</div>
             <div>Please select your favorite module.</div>
           </div>
           <div className="module_section">
             <div className="options_selection">
-              <div className="basic_design" onClick={loadCMPModule}>
+              <div
+                className="basic_design"
+                onClick={() => {
+                  setCount((currentFetch) => currentFetch + 1);
+                  loadCMPModule();
+                }}
+              >
                 <span className="module_styling">CMP</span>
                 <span>(Complete Market Planning)</span>
               </div>
-              <div className="basic_design" onClick={loadCBCModule}>
+              <div
+                className="basic_design"
+                onClick={() => {
+                  setCount((currentFetch) => currentFetch + 1);
+                  loadCBCModule();
+                }}
+              >
                 <span className="module_styling">CBC</span>
                 <span>(Code Based Certification)</span>
               </div>
