@@ -3,14 +3,6 @@ import Header from "./components/header/header";
 import "./App.scss";
 
 function loadComponent(scope: any, module: any) {
-  if (scope && module) {
-    sessionStorage.setItem("scope", scope);
-    sessionStorage.setItem("module", module);
-  }
-  if (sessionStorage.getItem("selectedModule")) {
-    scope = sessionStorage.getItem("scope");
-    module = sessionStorage.getItem("module");
-  }
   return async () => {
     // Initializes the share scope. This fills it with known provided modules from this build and all remotes
     // @ts-ignore
@@ -30,15 +22,6 @@ const useDynamicScript = (args: any) => {
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
-    if (!args.url && !sessionStorage.getItem("selectedModule")) {
-      return;
-    } else if (args.url && !sessionStorage.getItem("selectedModule")) {
-      sessionStorage.setItem("selectedModule", args.url);
-    } else if (!args.url && sessionStorage.getItem("selectedModule")) {
-      args.url = sessionStorage.getItem("selectedModule");
-    } else {
-    }
-
     const element = document.createElement("script");
 
     element.src = args.url;
@@ -49,14 +32,13 @@ const useDynamicScript = (args: any) => {
     setFailed(false);
 
     element.onload = () => {
+      console.log(args);
       setReady(true);
     };
 
     element.onerror = () => {
       setReady(false);
       setFailed(true);
-      sessionStorage.removeItem("scope");
-      sessionStorage.removeItem("module");
       sessionStorage.removeItem("selectedModule");
     };
 
@@ -80,12 +62,14 @@ function System(props: any) {
 
   if (!props.system) {
     return <h2>Not system specified</h2>;
+  } else {
+    sessionStorage.setItem("selectedModule", props.system.scope);
   }
 
   if (!ready && !failed) {
     return (
       <div className="module_info_message">
-        Loading {props.system.scope}...    Please wait! 
+        Loading {props.system.scope}... Please wait!
       </div>
     );
   }
@@ -98,7 +82,6 @@ function System(props: any) {
       </div>
     );
   }
-  
 
   const Component = React.lazy(
     loadComponent(props.system.scope, props.system.module)
@@ -115,8 +98,6 @@ const App = () => {
   const [system, setSystem] = React.useState<any>(undefined);
 
   const clearStorage = () => {
-    sessionStorage.removeItem("scope");
-    sessionStorage.removeItem("module");
     sessionStorage.removeItem("selectedModule");
     window.location.reload();
     window.location.href = window.location.origin;
@@ -128,11 +109,13 @@ const App = () => {
 
   //@ts-ignore
   React.useEffect(() => {
-    console.log("I ma here");
-    
-
-    loadCMPModule();
-    // Only recalculate when key changes
+    if (sessionStorage && sessionStorage.getItem("selectedModule")) {
+        setCount((currentFetch) => currentFetch + 1);
+        sessionStorage &&
+        sessionStorage.selectedModule.toLowerCase() === "CBC".toLowerCase()
+          ? loadCBCModule()
+          : loadCMPModule();
+    }
   }, []);
 
   const loadCMPModule = () => {
